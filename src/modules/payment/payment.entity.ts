@@ -1,5 +1,6 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn} from 'typeorm';
-import { PaymentStatus } from '../../../enums/enums';
+import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn} from 'typeorm';
+import { PaymentStatus } from '../../enums/enums';
+import { Order } from '../order/order.entity';
 
 @Entity('payments')
 export class Payment {
@@ -19,11 +20,15 @@ export class Payment {
     paymentMethod!: string;
 
     @Column()
-    transitionId!: string;
+    transId!: string;
 
     @CreateDateColumn()
     createdAt!: Date;
 
     @UpdateDateColumn()
     updatedAt!: Date;
+
+    @OneToOne(() => Order, order => order.payment)
+    @JoinColumn()
+    order!: Order;
 }

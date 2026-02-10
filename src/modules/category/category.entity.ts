@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn} from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn} from 'typeorm';
+import { Product } from '../product/product.entity';
 
 @Entity('categories')
 export class Category {
@@ -25,4 +26,7 @@ export class Category {
 
     @UpdateDateColumn()
     updatedAt!: Date;
+
+    @OneToMany(() => Product, product => product.category)
+    products!: Product[];
 }

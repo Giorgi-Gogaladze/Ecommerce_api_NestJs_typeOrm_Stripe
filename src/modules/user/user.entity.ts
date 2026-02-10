@@ -1,5 +1,7 @@
-import { Entity, PrimaryGeneratedColumn, Index, Column, CreateDateColumn, UpdateDateColumn} from 'typeorm';
-import { UserRole } from '../../../enums/enums';
+import { Entity, PrimaryGeneratedColumn, Index, Column, CreateDateColumn, UpdateDateColumn, OneToMany, OneToOne} from 'typeorm';
+import { UserRole } from '../../enums/enums';
+import { Order } from '../order/order.entity';
+import { Cart } from '../cart/cart.entity';
 
 @Entity('users')
 export class User {
@@ -34,4 +36,10 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @OneToMany(() => Order, order => order.user)
+  orders!: Order[];
+
+  @OneToOne(() => Cart, cart => cart.user)
+  cart!: Cart;
 }
