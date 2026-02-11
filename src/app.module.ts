@@ -10,6 +10,7 @@ import { OrderModule } from './modules/order/order.module';
 import { CategoryModule } from './modules/category/category.module';
 import { CartItemModule } from './modules/cart_item/cart_item.module';
 import { CartModule } from './modules/cart/cart.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { CartModule } from './modules/cart/cart.module';
     CategoryModule,
     CartItemModule,
     CartModule,
+    AuthModule
   ],
   controllers: [],
   providers: [],

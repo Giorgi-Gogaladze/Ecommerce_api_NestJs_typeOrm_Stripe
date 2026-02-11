@@ -4,16 +4,18 @@ import { User } from "../modules/user/user.entity";
 import { Repository } from 'typeorm'
 import { SignupDto } from "./dto/signup.dto";
 import * as bcrypt from 'bcrypt'
+import { JwtService } from "@nestjs/jwt";
 
 
 @Injectable()
 export class AtuhService {
     constructor(
         @InjectRepository(User)
-        private readonly userRepository: Repository<User>
+        private readonly userRepository: Repository<User>,
+        private readonly jwtService: JwtService
     ){}
 
-    async signUp(singupDto: SignupDto): Promise<void>{
+    async signUp(singupDto: SignupDto): Promise<any>{
         const {email, password, firstName, lastName } = singupDto;
         
         const salt = await bcrypt.genSalt();
@@ -27,6 +29,12 @@ export class AtuhService {
         });
         try {
             await this.userRepository.save(user)
+
+            const payload = {email: user.email, sub: user.id}
+
+            const accessToken = this.jwtService.sign(payload);
+            return { accessToken};
+
         } catch (error: any) {
             if(error.code === '23505'){
                 throw new ConflictException('User with that email already exist!')
