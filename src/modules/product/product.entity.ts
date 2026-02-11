@@ -23,8 +23,8 @@ export class Product {
     @Column({ unique: true })
     sku!: string;
 
-    @Column({nullable: true})
-    imageUrl!: string | null;
+    @Column()
+    imageUrl!: string;
 
     @Column({ default: true })
     isActive!: boolean;

@@ -15,8 +15,8 @@ export class Category {
     @Column({ unique: true})
     slug!: string;
 
-    @Column({nullable: true})
-    imageUrl!: string | null;
+    @Column()
+    imageUrl!: string;
 
     @Column({ default: true })
     isActive!: boolean;
