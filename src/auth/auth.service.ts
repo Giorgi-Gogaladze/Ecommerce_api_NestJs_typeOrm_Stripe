@@ -1,10 +1,11 @@
-import { ConflictException, Injectable, InternalServerErrorException } from "@nestjs/common";
+import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "../modules/user/user.entity";
 import { Repository } from 'typeorm'
 import { SignupDto } from "./dto/signup.dto";
 import * as bcrypt from 'bcrypt'
 import { JwtService } from "@nestjs/jwt";
+import { SigninDto } from "./dto/signin.dto";
 
 
 @Injectable()
@@ -42,5 +43,24 @@ export class AtuhService {
                 throw new InternalServerErrorException();
             }
         }
+    }
+
+
+
+    async signIn(signinDto: SigninDto): Promise<{accessToken: string}>{
+        const {email, password} = signinDto;
+
+        const user = await this.userRepository.findOne({
+            where: {email},
+            select: ['id', 'email', 'firstName', 'password', 'lastName']
+        });
+
+        if(user && (await bcrypt.compare(password, user.password))){
+            const payload = {email: user.email, sub: user.id}
+            const accessToken = this.jwtService.sign(payload)
+
+            return {accessToken}
+        }
+        throw new UnauthorizedException('Invalid emil or password')
     }
 }
