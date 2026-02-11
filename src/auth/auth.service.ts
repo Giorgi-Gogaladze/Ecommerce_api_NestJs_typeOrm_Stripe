@@ -6,6 +6,7 @@ import { SignupDto } from "./dto/signup.dto";
 import * as bcrypt from 'bcrypt'
 import { JwtService } from "@nestjs/jwt";
 import { SigninDto } from "./dto/signin.dto";
+import { UpdateUserDto } from "./dto/update-user.dto";
 
 
 @Injectable()
@@ -62,5 +63,26 @@ export class AtuhService {
             return {accessToken}
         }
         throw new UnauthorizedException('Invalid emil or password')
+    }
+
+
+    async updateUser(user: User, updateUserDto: UpdateUserDto){
+        const {email, firstName, lastName, password } = updateUserDto;
+
+        if(email && email !== user.email){
+            const existing = await this.userRepository.findOneBy({email});
+            if(existing) throw new ConflictException('Email is in use!')
+            user.email = email;    
+        }
+
+        if(password){
+            const salt = await bcrypt.genSalt();
+            user.password = await bcrypt.hash(password, salt);
+        }
+
+        if(firstName) user.firstName = firstName;
+        if(lastName) user.lastName = lastName;
+
+        return this.userRepository.save(user)
     }
 }
