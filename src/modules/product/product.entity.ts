@@ -26,6 +26,9 @@ export class Product {
     @Column()
     imageUrl!: string;
 
+    @Column({type: 'simple-array', nullable: true})
+    images?: string[];
+
     @Column({ default: true })
     isActive!: boolean;
 

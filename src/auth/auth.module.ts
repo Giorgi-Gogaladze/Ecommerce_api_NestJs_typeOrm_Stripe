@@ -13,7 +13,7 @@ import { JwtModule } from "@nestjs/jwt";
         JwtModule.register({
             secret: 'topSecret5432',
             signOptions: {
-                expiresIn: '1h'
+                expiresIn: '24h'
             }
         }),
         TypeOrmModule.forFeature([User])
