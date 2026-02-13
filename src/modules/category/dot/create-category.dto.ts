@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsUrl} from "class-validator";
+import { IsNotEmpty, IsOptional, IsString, IsUrl, ValidateIf} from "class-validator";
 
 export class CreateCategoryDto{
     @IsString()
@@ -13,6 +13,8 @@ export class CreateCategoryDto{
     @IsNotEmpty()
     slug: string;
 
+    @IsOptional()
+    @ValidateIf((o) => o.imageUrl !== '')
     @IsUrl()
-    iamgeUrl: string;
+    imageUrl: string;
 }
