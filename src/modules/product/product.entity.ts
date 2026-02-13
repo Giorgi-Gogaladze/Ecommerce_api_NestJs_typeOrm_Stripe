@@ -6,45 +6,45 @@ import { OrderItem } from '../order_item/order_item.entity';
 @Entity('products')
 export class Product {
     @PrimaryGeneratedColumn('uuid')
-    id!: string;
+    id: string;
 
     @Column()
-    name!: string;
+    name: string;
 
     @Column()
-    description!: string;
+    description: string;
 
     @Column('decimal', {precision: 10, scale: 2})
-    price!: number;
+    price: number;
 
     @Column()
-    stock!: number;
+    stock: number;
 
     @Column({ unique: true })
-    sku!: string;
+    sku: string;
 
     @Column()
-    imageUrl!: string;
+    imageUrl: string;
 
     @Column({type: 'simple-array', nullable: true})
     images?: string[];
 
     @Column({ default: true })
-    isActive!: boolean;
+    isActive: boolean;
 
     @CreateDateColumn()
-    createdAt!: Date;
+    createdAt: Date;
 
     @UpdateDateColumn()
-    updatedAt!: Date;
+    updatedAt: Date;
 
     @ManyToOne(() => Category, category => category.products)
-    category!: Category;
+    category: Category;
 
     @OneToMany(() => CartItem, cartItem => cartItem.product)
-    cartItems!: CartItem[];
+    cartItems: CartItem[];
 
     @OneToMany(()=> OrderItem, orderItem => orderItem.product)
-    orderItems!: OrderItem[];
+    orderItems: OrderItem[];
 }
 
