@@ -5,6 +5,7 @@ import { Repository } from "typeorm";
 import { CreateProductDto } from "./dtos/create-product.dto";
 import { Category } from "../category/category.entity";
 import { UpdateProductDto } from "./dtos/update-product.dto";
+import { QueryFilterDto } from "./dtos/query-filter.dto";
 
 @Injectable()
 export class ProductService{
@@ -36,11 +37,48 @@ export class ProductService{
     }
 }
 
-    async findAll(): Promise<Product[]>{
-        return await this.productRepository.find({
-            where: {isActive: true},
-            relations: ['category']
-        })
+    async findAll(queryDto: QueryFilterDto){
+        const {categoryId, limit, maxPrice, minPrice, page, search, sortBy, sortOrder} = queryDto
+        
+        const query = this.productRepository.createQueryBuilder('product')
+        .leftJoinAndSelect('product.category', 'category')
+        .where('product.isActive = :active', {active: true})
+
+        if(search){
+            query.andWhere(
+                '(product.name ILIKE :search OR product.description ILIKE :search)',
+                {search: `%${search}%`}
+            )
+        }
+
+        if(categoryId){
+            query.andWhere('category.id = :categoryId', {categoryId});
+        }
+        if(minPrice){
+            query.andWhere('product.price >= :minPrice', {minPrice});
+        }
+        if(maxPrice){
+            query.andWhere('product.price <= :maxPrice', {maxPrice});
+        }
+
+        const validSortingFields = ['price', 'createdAt', 'name'];
+        const finalStorBy = validSortingFields.includes(sortBy) ? `product.${sortBy}` : 'product.createdAt';
+        query.orderBy(finalStorBy, sortOrder || 'ASC');
+
+        const skippedItems = (page - 1) * limit;
+        query.skip(skippedItems).take(limit);
+
+        const [products, total] = await query.getManyAndCount();
+
+        return {
+            data: products,
+            meta: {
+                totalItems: total,
+                currentPage: page,
+                itemsPerPage: limit,
+                totalPages: Math.ceil( total/limit)
+            }
+        }
     }
 
     async findOne(id: string): Promise<Product>{
@@ -63,10 +101,10 @@ export class ProductService{
             const category = await this.categoryRepository.findOneBy({id: categoryId});
             if(!category) throw new NotFoundException('Category not found');
 
-            product.category = category
+            product.category = category;
         }
 
-        Object.assign(product, updateProductDto);
+        Object.assign(product, productData);
         return await this.productRepository.save(product);
     }
 
@@ -77,5 +115,5 @@ export class ProductService{
         throw new NotFoundException('Product not found!');
        }
     }
-       
+
 }
