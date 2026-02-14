@@ -1,9 +1,9 @@
-import { Controller, Delete, Get, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from "@nestjs/common";
 import { CartService } from "./cart.service";
 import { AuthGuard } from "@nestjs/passport";
 import { GetUser } from "../../auth/custom_decorators/get-user.decorator";
 import { User } from "../user/user.entity";
-import { CartItem } from "../cart_item/cart_item.entity";
+import { AddToCartDto } from "./dtos/addToCart.dto";
 
 @Controller('cart')
 @UseGuards(AuthGuard('jwt'))
@@ -15,16 +15,36 @@ export class Cartcontroller{
         return await this.cartService.getCart(user);
     }
 
-    @Post()
+
+    @Post('add')
     async addItem(
         @GetUser()  user: User,
-        productId: string,
-        quantity: number
-    ){return await this.cartService.addItem(user, productId, quantity)}
+        @Body() addToCartDto: AddToCartDto,
+    ){return await this.cartService.addItem(user, addToCartDto)}
+
 
     @Delete()
-    async clearCart(@GetUser() user: User){
-        return await this.cartService.clearCart(user)
+    async clearCart(
+        @GetUser() user: User){
+        await this.cartService.clearCart(user);
     }
+
+    @Delete('item/:productId')
+    async removeItem(
+        @GetUser() user: User,
+        @Param('productId', ParseUUIDPipe) productId: string
+    ){
+        await this.cartService.removeItem(user, productId);
+        return {message: 'Product removed form cart'}
+    }
+
+    @Patch('quantity')
+    async updateQuantity(
+        @GetUser() user: User,
+        @Body() updateQuantity: AddToCartDto
+    ){
+        return await this.cartService.updateQuantity(user, updateQuantity)
+    }
+
 
 }

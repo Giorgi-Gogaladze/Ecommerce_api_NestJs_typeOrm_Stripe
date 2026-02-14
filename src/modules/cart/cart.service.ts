@@ -4,7 +4,7 @@ import { Cart } from "./cart.entity";
 import { Repository } from "typeorm";
 import { User } from "../user/user.entity";
 import { CartItem } from "../cart_item/cart_item.entity";
-import { Product } from "../product/product.entity";
+import { AddToCartDto } from "./dtos/addToCart.dto";
 
 @Injectable()
 export class CartService {
@@ -37,12 +37,13 @@ export class CartService {
     }
 
 
-    async addItem(user: User, productId: string, quantity: number){
+    async addItem(user: User, addToCartDto: AddToCartDto){
+        const {productId, quantity} = addToCartDto;
         const cart = await this.getCart(user);
 
         let item = await this.cartItemRepository.findOne({
-            where: {cart: {id: cart.id}, product: {id: productId}}
-        })
+            where: {cart: {id: cart.id}, product: {id: productId}}});
+
         if(item){
             item.quantity += quantity;
         } else {
@@ -62,27 +63,31 @@ export class CartService {
         return {message: 'Cart cleared successfully'};
     }
 
-        async removeItem(user: User, productId: string) {
-        const cart = await this.getCart(user);
-        const result = await this.cartItemRepository.delete({ 
-            cart: { id: cart.id }, 
-            product: { id: productId } 
-        });
 
-        if (result.affected === 0) {
-            throw new NotFoundException('Item not found in your cart');
+
+    async removeItem(user: User, productId: string){
+        const cart = await this.getCart(user);
+        const res = await this.cartItemRepository.delete({
+            cart: {id: cart.id},
+            product: {id: productId}
+        });
+        if(res.affected === 0){
+            throw new NotFoundException('Item not ofund in you cart');
         }
     }
+    
 
-    async updateQuantity(user: User, productId: string, quantity: number) {
+    async updateQuantity(user: User, updateQuantity: AddToCartDto){
+        const {productId, quantity} = updateQuantity;
+
         const cart = await this.getCart(user);
-        const item = await this.cartItemRepository.findOne({
-            where: { cart: { id: cart.id }, product: { id: productId } }
-        });
+        let item = await this.cartItemRepository.findOne({
+            where: {cart: {id: cart.id}, product: {id: productId}}});
 
         if (!item) throw new NotFoundException('Item not found');
-        
+
         item.quantity = quantity;
         return await this.cartItemRepository.save(item);
     }
+    
 }
