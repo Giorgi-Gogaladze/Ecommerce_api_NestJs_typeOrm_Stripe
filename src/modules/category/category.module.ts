@@ -13,6 +13,6 @@ import { AuthModule } from "../../auth/auth.module";
     ],
     providers: [CategoryService],
     controllers: [CategoryController],
-    exports: [CategoryService]
+    exports: [TypeOrmModule, CategoryService]
 })
 export class CategoryModule {}

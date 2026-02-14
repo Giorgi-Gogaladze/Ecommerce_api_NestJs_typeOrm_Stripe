@@ -13,7 +13,7 @@ import { QueryFilterDto } from "./dtos/query-filter.dto";
 export class ProductController{
     constructor(private productService: ProductService){}
 
-    @UseGuards(AuthGuard(), RolesGuard)
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles(UserRole.ADMIN)
     @Post()
     async createProducts(@Body() createProductDto: CreateProductDto): Promise<Product>{
@@ -32,7 +32,7 @@ export class ProductController{
         return await this.productService.findOne(id);
     }
 
-    @UseGuards(AuthGuard(), RolesGuard)
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles(UserRole.ADMIN)
     @Patch(':id')
     async updateProduct(
@@ -42,7 +42,7 @@ export class ProductController{
         return await this.productService.updateProduct(id, updateProductDto)
     }
 
-    @UseGuards(AuthGuard(), RolesGuard)
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles(UserRole.ADMIN)
     @Delete(':id')
     async removeProduct(

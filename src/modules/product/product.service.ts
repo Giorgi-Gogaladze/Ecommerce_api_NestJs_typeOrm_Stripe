@@ -41,7 +41,12 @@ export class ProductService{
         const {categoryId, limit, maxPrice, minPrice, page, search, sortBy, sortOrder} = queryDto
         
         const query = this.productRepository.createQueryBuilder('product')
-        .leftJoinAndSelect('product.category', 'category')
+        .leftJoin('product.category', 'category')
+        .select([
+            'product',
+            'category.id',
+            'category.name', 
+            'category.description'])
         .where('product.isActive = :active', {active: true})
 
         if(search){
@@ -62,8 +67,8 @@ export class ProductService{
         }
 
         const validSortingFields = ['price', 'createdAt', 'name'];
-        const finalStorBy = validSortingFields.includes(sortBy) ? `product.${sortBy}` : 'product.createdAt';
-        query.orderBy(finalStorBy, sortOrder || 'ASC');
+        const finalSortBy = validSortingFields.includes(sortBy) ? `product.${sortBy}` : 'product.createdAt';
+        query.orderBy(finalSortBy, sortOrder || 'ASC');
 
         const skippedItems = (page - 1) * limit;
         query.skip(skippedItems).take(limit);

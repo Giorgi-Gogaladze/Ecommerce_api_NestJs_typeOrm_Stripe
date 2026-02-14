@@ -11,7 +11,7 @@ import { Roles } from "../../auth/custom_decorators/roles.decorator";
 export class CategoryController{
     constructor(private readonly categoryService: CategoryService){}
 
-    @UseGuards(AuthGuard(), RolesGuard)
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles(UserRole.ADMIN)
     @Post()
     async create(@Body() createCategoryDto: CreateCategoryDto){
@@ -28,14 +28,14 @@ export class CategoryController{
         return await this.categoryService.findOne(id)
     }
 
-    @UseGuards(AuthGuard(), RolesGuard)
+    @UseGuards(AuthGuard('jwt'), RolesGuard)
     @Roles(UserRole.ADMIN)
     @Delete(':id')
     remove(@Param('id') id: string){
         return this.categoryService.remove(id);
     }
 
-    @UseGuards(AuthGuard(),  RolesGuard)
+    @UseGuards(AuthGuard('jwt'),  RolesGuard)
     @Roles(UserRole.ADMIN)
     @Patch(':id')
     async update(

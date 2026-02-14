@@ -23,7 +23,7 @@ export class Product {
     @Column({ unique: true })
     sku: string;
 
-    @Column()
+    @Column({nullable: true})
     imageUrl: string;
 
     @Column({type: 'simple-array', nullable: true})

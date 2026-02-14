@@ -18,9 +18,10 @@ export class CreateProductDto {
     @Min(0)
     stock: number;
 
+    @IsOptional()
     @IsUrl()
     @ValidateIf((o) => o.imageUrl !== '')
-    imageUrl: string;
+    imageUrl?: string;
 
     @IsArray()
     @IsString({each: true})
@@ -31,4 +32,7 @@ export class CreateProductDto {
     @IsUUID()
     categoryId: string;
 
+    @IsString()
+    @IsNotEmpty()
+    sku: string;
 }
