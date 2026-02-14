@@ -13,6 +13,10 @@ export class UpdateUserDto {
 
     @IsOptional()
     @IsString()
+    oldPassword?: string;
+
+    @IsOptional()
+    @IsString()
     @MinLength(1)
     firstName?: string;
 
@@ -20,4 +24,5 @@ export class UpdateUserDto {
     @IsString()
     @MinLength(1)
     lastName?: string;
+
 }

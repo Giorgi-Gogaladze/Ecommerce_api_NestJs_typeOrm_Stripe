@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "../modules/user/user.entity";
 import { Repository } from 'typeorm'
@@ -67,7 +67,7 @@ export class AtuhService {
 
 
     async updateUser(user: User, updateUserDto: UpdateUserDto){
-        const {email, firstName, lastName, password } = updateUserDto;
+        const {email, firstName, lastName, password, oldPassword } = updateUserDto;
 
         if(email && email !== user.email){
             const existing = await this.userRepository.findOneBy({email});
@@ -76,6 +76,16 @@ export class AtuhService {
         }
 
         if(password){
+
+            if(!oldPassword){
+                throw new BadRequestException('Please provide your current password to set a new one.');
+            }
+            const isMatch = await bcrypt.compare(oldPassword, user.password);
+
+            if (!isMatch) {
+            throw new UnauthorizedException('Current password (oldPassword) is incorrect!');
+        }
+
             const salt = await bcrypt.genSalt();
             user.password = await bcrypt.hash(password, salt);
         }

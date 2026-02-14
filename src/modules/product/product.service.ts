@@ -38,7 +38,7 @@ export class ProductService{
 }
 
     async findAll(queryDto: QueryFilterDto){
-        const {categoryId, limit, maxPrice, minPrice, page, search, sortBy, sortOrder} = queryDto
+        const {category, limit, maxPrice, minPrice, page, search, sortBy, sortOrder} = queryDto
         
         const query = this.productRepository.createQueryBuilder('product')
         .leftJoin('product.category', 'category')
@@ -46,7 +46,9 @@ export class ProductService{
             'product',
             'category.id',
             'category.name', 
-            'category.description'])
+            'category.description',
+            'category.slug'
+        ])
         .where('product.isActive = :active', {active: true})
 
         if(search){
@@ -56,8 +58,8 @@ export class ProductService{
             )
         }
 
-        if(categoryId){
-            query.andWhere('category.id = :categoryId', {categoryId});
+        if(category){
+            query.andWhere('category.slug = :category', {category});
         }
         if(minPrice){
             query.andWhere('product.price >= :minPrice', {minPrice});
@@ -66,7 +68,7 @@ export class ProductService{
             query.andWhere('product.price <= :maxPrice', {maxPrice});
         }
 
-        const validSortingFields = ['price', 'createdAt', 'name'];
+        const validSortingFields = ['price', 'createdAt'];
         const finalSortBy = validSortingFields.includes(sortBy) ? `product.${sortBy}` : 'product.createdAt';
         query.orderBy(finalSortBy, sortOrder || 'ASC');
 
@@ -86,6 +88,7 @@ export class ProductService{
         }
     }
 
+      
     async findOne(id: string): Promise<Product>{
         const product = await this.productRepository.findOne({
             where: {id},

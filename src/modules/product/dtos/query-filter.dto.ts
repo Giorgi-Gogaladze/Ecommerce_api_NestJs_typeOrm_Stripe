@@ -8,7 +8,7 @@ export class QueryFilterDto {
 
     @IsOptional()
     @IsString()
-    categoryId?: string;
+    category?: string;
 
     @Type(() => Number)
     @IsOptional()
