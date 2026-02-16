@@ -6,10 +6,11 @@ import { OrderController } from "./order.controller";
 import { OrderService } from "./order.service";
 import { Cart } from "../cart/cart.entity";
 import { CartItem } from "../cart/cart_item.entity";
+import { Product } from "../product/product.entity";
 
 @Module({
     imports: [
-        TypeOrmModule.forFeature([Order, OrderItem, Cart, CartItem])
+        TypeOrmModule.forFeature([Order, OrderItem, Cart, CartItem, Product])
     ],
     controllers: [OrderController],
     providers: [OrderService],
