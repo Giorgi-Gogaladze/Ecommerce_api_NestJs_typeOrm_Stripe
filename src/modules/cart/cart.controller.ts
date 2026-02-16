@@ -4,6 +4,7 @@ import { AuthGuard } from "@nestjs/passport";
 import { GetUser } from "../../auth/custom_decorators/get-user.decorator";
 import { User } from "../user/user.entity";
 import { AddToCartDto } from "./dtos/addToCart.dto";
+import { UpdateItemDto } from "./dtos/updateItem.dto";
 
 @Controller('cart')
 @UseGuards(AuthGuard('jwt'))
@@ -29,21 +30,22 @@ export class Cartcontroller{
         await this.cartService.clearCart(user);
     }
 
-    @Delete('item/:productId')
+    @Delete('item/:cartItemId')
     async removeItem(
         @GetUser() user: User,
-        @Param('productId', ParseUUIDPipe) productId: string
+        @Param('cartItemId', ParseUUIDPipe) cartItemId: string
     ){
-        await this.cartService.removeItem(user, productId);
+        await this.cartService.removeItem(user, cartItemId);
         return {message: 'Product removed form cart'}
     }
 
-    @Patch('quantity')
+    @Patch('item/:cartItemId')
     async updateQuantity(
         @GetUser() user: User,
-        @Body() updateQuantity: AddToCartDto
+        @Body() updateQuantity: UpdateItemDto,
+        @Param('cartItemId') cartItemId: string,
     ){
-        return await this.cartService.updateQuantity(user, updateQuantity)
+        return await this.cartService.updateQuantity({user, updateQuantity, cartItemId})
     }
 
 
