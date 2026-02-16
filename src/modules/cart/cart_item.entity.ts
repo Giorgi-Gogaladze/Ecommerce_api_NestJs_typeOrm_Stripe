@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { Cart } from '../cart/cart.entity';
+import { Cart } from './cart.entity';
 import { Product } from '../product/product.entity';
 
 @Entity('cart_items')

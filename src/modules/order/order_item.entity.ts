@@ -1,5 +1,5 @@
-import { Column, CreateDateColumn, Entity, ManyToMany, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { Order } from '../order/order.entity';
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Order } from './order.entity';
 import { Product } from '../product/product.entity';
 
 @Entity('order_items')

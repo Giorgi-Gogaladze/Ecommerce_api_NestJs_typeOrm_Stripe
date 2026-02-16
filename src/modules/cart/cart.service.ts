@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Cart } from "./cart.entity";
 import { Repository } from "typeorm";
 import { User } from "../user/user.entity";
-import { CartItem } from "../cart_item/cart_item.entity";
+import { CartItem } from "./cart_item.entity";
 import { AddToCartDto } from "./dtos/addToCart.dto";
 import { UpdateItemDto } from "./dtos/updateItem.dto";
 

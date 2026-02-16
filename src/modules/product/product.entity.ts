@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { Category } from '../category/category.entity';
-import { CartItem } from '../cart_item/cart_item.entity';
-import { OrderItem } from '../order_item/order_item.entity';
+import { CartItem } from '../cart/cart_item.entity';
+import { OrderItem } from '../order/order_item.entity';
 
 @Entity('products')
 export class Product {

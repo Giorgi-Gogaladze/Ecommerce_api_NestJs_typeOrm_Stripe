@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { User } from '../user/user.entity';
-import { CartItem } from '../cart_item/cart_item.entity';
+import { CartItem } from './cart_item.entity';
 
 @Entity('carts')
 export class Cart {
