@@ -1,4 +1,4 @@
-import { BadRequestException, flatten, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Order } from "./order.entity";
 import { Repository } from "typeorm";
@@ -9,7 +9,8 @@ import { User } from "../user/user.entity";
 import { CreateOrderDto } from "./dtos/createOrder.dto";
 import { OrderStatus } from "../../enums/enums";
 import { Product } from "../product/product.entity";
-import { date } from "joi";
+import { DataSource } from "typeorm";
+
 
 @Injectable()
 export class OrderService {
@@ -23,8 +24,8 @@ export class OrderService {
         @InjectRepository(CartItem)
         private readonly cartItemRepo: Repository<CartItem>,
         @InjectRepository(Product)
-        private readonly productRepository: Repository<Product>
-
+        private readonly productRepository: Repository<Product>,
+        private readonly dataSource: DataSource
     ){}
 
     async createOrder(user: User, createOrderDto: CreateOrderDto): Promise<Order>{
@@ -39,44 +40,51 @@ export class OrderService {
             throw new BadRequestException('Your cart is empty')
         };
 
-        const totalAmount = cart.cartItems.reduce((sum, item) =>  {
-            return sum + (Number(item.product.price) * item.quantity)},0);
+        return await this.dataSource.transaction(async (manager) => {
+            const orderRepository = manager.getRepository(Order);
+            const orderItemRepo = manager.getRepository(OrderItem);
+            const cartRepository = manager. getRepository(Cart);
+            const cartItemRepo = manager.getRepository(CartItem);
+            const productRepository = manager.getRepository(Product);
 
-        const order = this.orderRepository.create({
-            user,
-            totalAmount,
-            shippingAddress, 
-            orderStatus: OrderStatus.PENDING,
-            orderNumber: `ORD-${Date.now()}`
-        });
-        const savedOrder = await this.orderRepository.save(order);
 
-        const orderItems = cart.cartItems.map((cartItem) => {
+            const totalAmount = cart.cartItems.reduce((sum, item) => {
+                return sum + (Number(item.product.price) * item.quantity)
+            }, 0)
 
-            if(cartItem.product.stock < cartItem.quantity){
-                throw new BadRequestException(`Product ${cartItem.product.name} is out of stock!`);
-            }
+            const order = orderRepository.create({
+                user,
+                orderNumber: `ORD-${Date.now()}`,
+                orderStatus: OrderStatus.PENDING,
+                totalAmount,
+                shippingAddress
+            });
 
-            cartItem.product.stock -= cartItem.quantity;
+            const savedOrder = await orderRepository.save(order);
 
-            return this.orderItemRepo.create({
-                price: cartItem.product.price,
-                quantity: cartItem.quantity,
-                product: cartItem.product,
-                order: savedOrder
-            })
-        });
-        await this.orderItemRepo.save(orderItems);
+            for(const cartItem of cart.cartItems){
+                if(cartItem.product.stock < cartItem.quantity){
+                    throw new BadRequestException(`Product: ${cartItem.product.name} is out of stock!`);
+                }
+                cartItem.product.stock -= cartItem.quantity;
+                await productRepository.save(cartItem.product);
 
-        const productToUpdate = cart.cartItems.map(item => item.product);
-        await this.productRepository.save(productToUpdate);
 
-        cart.checkedOut = true;
-        await this.cartRepository.save(cart)
+                const orderItem = orderItemRepo.create({
+                    price: cartItem.product.price,
+                    quantity: cartItem.quantity,
+                    product: cartItem.product,
+                    order: savedOrder
+                });
+                await orderItemRepo.save(orderItem);
 
-        await this.cartItemRepo.delete({cart: {id: cart.id}});
+            };
+            cart.checkedOut = true;
+            await cartRepository.save(cart);
+            await cartItemRepo.delete({cart: {id: cart.id}});
 
-        return savedOrder;
+            return savedOrder;
+        })
     }
 
 
