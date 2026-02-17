@@ -27,7 +27,7 @@ export class OrderService {
 
     ){}
 
-    async createorder(user: User, createOrderDto: CreateOrderDto): Promise<Order>{
+    async createOrder(user: User, createOrderDto: CreateOrderDto): Promise<Order>{
         const {shippingAddress} = createOrderDto
 
         const cart = await this.cartRepository.findOne({
@@ -36,7 +36,7 @@ export class OrderService {
         });
 
         if(!cart || cart.cartItems.length === 0){
-            throw new BadRequestException('Your cart is empry')
+            throw new BadRequestException('Your cart is empty')
         };
 
         const totalAmount = cart.cartItems.reduce((sum, item) =>  {
@@ -54,7 +54,7 @@ export class OrderService {
         const orderItems = cart.cartItems.map((cartItem) => {
 
             if(cartItem.product.stock < cartItem.quantity){
-                throw new BadRequestException(`Product ${cartItem.product.name} is out of the stock!`);
+                throw new BadRequestException(`Product ${cartItem.product.name} is out of stock!`);
             }
 
             cartItem.product.stock -= cartItem.quantity;
@@ -71,7 +71,7 @@ export class OrderService {
         const productToUpdate = cart.cartItems.map(item => item.product);
         await this.productRepository.save(productToUpdate);
 
-        cart.checkedOut=true;
+        cart.checkedOut = true;
         await this.cartRepository.save(cart)
 
         await this.cartItemRepo.delete({cart: {id: cart.id}});
@@ -149,5 +149,23 @@ export class OrderService {
         order.orderStatus = OrderStatus.CANCELLED;
         await this.productRepository.save(productsToUpdate);
         return await this.orderRepository.save(order);
+    }
+
+
+    async getActiveOrders(): Promise<Order[]>{
+        return await this.orderRepository.find({
+            where: {orderStatus: OrderStatus.PENDING},
+            relations: ['user', 'orderItems'],
+            order: {createdAt: 'ASC'}
+        })
+    }
+
+
+    async getCanceledOrders(): Promise<Order[]>{
+        return await this.orderRepository.find({
+            where: {orderStatus: OrderStatus.CANCELLED},
+            relations: ['user', 'orderItems'],
+            order: {createdAt: 'DESC'}
+        })
     }
 }
