@@ -62,6 +62,7 @@ export class OrderService {
 
             const savedOrder = await orderRepository.save(order);
 
+
             for(const cartItem of cart.cartItems){
                 if(cartItem.product.stock < cartItem.quantity){
                     throw new BadRequestException(`Product: ${cartItem.product.name} is out of stock!`);
@@ -83,7 +84,16 @@ export class OrderService {
             await cartRepository.save(cart);
             await cartItemRepo.delete({cart: {id: cart.id}});
 
-            return savedOrder;
+            const finalOrder = await this.orderRepository.findOne({
+                where: { id: savedOrder.id },
+                relations: ['orderItems', 'orderItems.product'] 
+            });
+
+            if (!finalOrder) {
+                throw new NotFoundException("Order not ofund"); 
+            }
+
+            return finalOrder;
         })
     }
 
