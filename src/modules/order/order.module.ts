@@ -14,5 +14,6 @@ import { Product } from "../product/product.entity";
     ],
     controllers: [OrderController],
     providers: [OrderService],
+    exports: [OrderService, TypeOrmModule]
 })
 export class OrderModule {}

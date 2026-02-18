@@ -19,11 +19,11 @@ import { AuthModule } from './auth/auth.module';
     DatabaseModule,
     UserModule,
     ProductModule, 
-    PaymentModule,
     OrderModule,
     CategoryModule,
     CartModule,
-    AuthModule
+    AuthModule,
+    PaymentModule
   ],
   controllers: [],
   providers: [],
