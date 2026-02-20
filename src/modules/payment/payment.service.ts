@@ -49,4 +49,19 @@ export class PaymentService{
            await this.OrderRepository.save(payment.order)
         }
     }
+
+    async handleFailedPayment(paymentIntentId: string){
+        const payment = await this.PaymentRepository.findOne({
+        where: { transId: paymentIntentId },
+        relations: ['order']
+    });
+    if(payment){
+        payment.status = PaymentStatus.FAILED;
+        await this.PaymentRepository.save(payment);
+
+        payment.order.orderStatus = OrderStatus.FAILED;
+        await this.OrderRepository.save(payment.order)
+    }
+
+    }
 }

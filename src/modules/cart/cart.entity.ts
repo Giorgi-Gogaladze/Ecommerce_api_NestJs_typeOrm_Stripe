@@ -5,21 +5,21 @@ import { CartItem } from './cart_item.entity';
 @Entity('carts')
 export class Cart {
     @PrimaryGeneratedColumn('uuid')
-    id!: string;
+    id: string;
 
     @Column()
-    checkedOut!: boolean;
+    checkedOut: boolean;
 
     @CreateDateColumn()
-    createdAt!: Date;
+    createdAt: Date;
 
     @UpdateDateColumn()
-    updatedAt!: Date;
+    updatedAt: Date;
 
     @OneToOne(() => User, user => user.cart)
     @JoinColumn()
-    user!: User;
+    user: User;
 
     @OneToMany(() => CartItem, cartItem => cartItem.cart, {cascade: true})
-    cartItems!: CartItem[];
+    cartItems: CartItem[];
 }

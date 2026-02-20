@@ -32,7 +32,7 @@ export class OrderService {
         const {shippingAddress} = createOrderDto
 
         const cart = await this.cartRepository.findOne({
-            where: { user: {id: user.id}, checkedOut: false},
+            where: { user: {id: user.id}},
             relations: ['cartItems', 'cartItems.product']
         });
 
@@ -84,7 +84,7 @@ export class OrderService {
             await cartRepository.save(cart);
             await cartItemRepo.delete({cart: {id: cart.id}});
 
-            const finalOrder = await this.orderRepository.findOne({
+            const finalOrder = await orderRepository.findOne({
                 where: { id: savedOrder.id },
                 relations: ['orderItems', 'orderItems.product'] 
             });

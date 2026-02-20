@@ -21,13 +21,12 @@ export class CartService {
         let cart = await this.cartRepository.findOne({
             where: {
                 user: {id: user.id},
-                checkedOut: false
             },
             relations: ['cartItems', 'cartItems.product']
         });
 
         if(!cart){
-            cart = await this.cartRepository.create({
+            cart = this.cartRepository.create({
                 user: user,
                 checkedOut: false,
                 cartItems: []

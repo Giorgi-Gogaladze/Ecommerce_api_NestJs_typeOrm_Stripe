@@ -9,6 +9,7 @@ export enum OrderStatus {
     DELIVERED = 'delivered',
     CANCELLED = 'cancelled',
     PAID = 'paid',
+    FAILED = 'failed',
 }
 
 export enum PaymentStatus {
