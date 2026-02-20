@@ -2,6 +2,7 @@ import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryGenerate
 import { Category } from '../category/category.entity';
 import { CartItem } from '../cart/cart_item.entity';
 import { OrderItem } from '../order/order_item.entity';
+import { Favorite } from '../favorite/favorite.entity';
 
 @Entity('products')
 export class Product {
@@ -46,5 +47,8 @@ export class Product {
 
     @OneToMany(()=> OrderItem, orderItem => orderItem.product)
     orderItems: OrderItem[];
+
+    @OneToMany(() => Favorite, favorite => favorite.product)
+    favorites: Favorite[]
 }
 

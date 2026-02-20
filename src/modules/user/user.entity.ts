@@ -2,6 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Index, Column, CreateDateColumn, Update
 import { UserRole } from '../../enums/enums';
 import { Order } from '../order/order.entity';
 import { Cart } from '../cart/cart.entity';
+import { Favorite } from '../favorite/favorite.entity';
 
 @Entity('users')
 export class User {
@@ -42,4 +43,7 @@ export class User {
 
   @OneToOne(() => Cart, cart => cart.user)
   cart!: Cart;
+
+  @OneToMany(() => Favorite, favorite => favorite.user )
+  favorites: Favorite[]
 }
